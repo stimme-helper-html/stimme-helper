@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Мой Helper — Majestic / Miami</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0f0f13; color: #e6e6e6;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 20px 20px 240px; min-height: 100vh;
+  }
+  h1 { font-size: 18px; margin-bottom: 14px; color: #ff4d6d; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 14px; background: #17171f; border: 1px solid #262632;
+    border-radius: 8px; color: #cfcfd6; cursor: pointer; font-size: 13px;
+  }
+  .tab.active { border-color: #ff4d6d; color: #fff; background: #1e1420; }
+  .search {
+    width: 100%; padding: 12px 14px; font-size: 15px;
+    background: #1a1a22; border: 1px solid #2e2e3a;
+    border-radius: 8px; color: #fff; outline: none; margin-bottom: 16px;
+  }
+  .search:focus { border-color: #ff4d6d; }
+  .layout { display: flex; gap: 16px; }
+  .rules { flex: 1; max-height: 65vh; overflow-y: auto; }
+  .rule {
+    background: #17171f; border: 1px solid #262632;
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+    cursor: pointer; transition: .15s;
+  }
+  .rule:hover { border-color: #ff4d6d; }
+  .rule.active { border-color: #ff4d6d; background: #1e1420; }
+  .rule .code { color: #ff4d6d; font-weight: 700; font-size: 14px; }
+  .rule .title { font-size: 13px; color: #cfcfd6; margin-top: 4px; }
+  .rule .punish {
+    display: inline-block; margin-top: 8px; padding: 2px 8px;
+    background: #2a1420; color: #ff7a90; border-radius: 4px; font-size: 12px;
+  }
+  .detail {
+    flex: 1; background: #17171f; border: 1px solid #262632;
+    border-radius: 8px; padding: 16px; max-height: 65vh; overflow-y: auto;
+  }
+  .detail h2 { font-size: 15px; color: #ff4d6d; margin-bottom: 8px; }
+  .detail p { font-size: 13px; line-height: 1.5; color: #cfcfd6; margin-bottom: 10px; }
+  .detail .label { font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .hint { font-size: 12px; color: #666; }
+
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: #12121a; border-top: 1px solid #2e2e3a;
+    padding: 14px 20px; display: none;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.5);
+    z-index: 100;
+  }
+  .bottom-bar.show { display: block; }
+  .verdict { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+  .verdict.yes { color: #ff4d6d; }
+  .verdict.no { color: #4dff88; }
+  .short { font-size: 13px; color: #cfcfd6; margin-bottom: 4px; }
+  .point { font-size: 13px; color: #ff7a90; margin-bottom: 4px; font-weight: 700; }
+  .punish-line { font-size: 12px; color: #999; margin-bottom: 8px; }
+  .toggle-btn {
+    padding: 6px 12px; background: #2e2e3a; border: none;
+    border-radius: 6px; color: #fff; cursor: pointer; font-size: 12px;
+  }
+  .toggle-btn:hover { background: #3e3e4a; }
+  .full-text {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid #2e2e3a;
+    font-size: 13px; line-height: 1.5; color: #cfcfd6;
+  }
+  .full-text.show { display: block; }
+  .close-btn {
+    position: absolute; top: 10px; right: 16px;
+    background: none; border: none; color: #777;
+    font-size: 18px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>🧩 Мой Helper — Majestic / Miami</h1>
+
+<div class="tabs" id="tabs"></div>
+<input id="search" class="search" placeholder="Задай вопрос: убил игрока без причины..." autofocus>
+
+<div class="layout">
+  <div class="rules" id="rules"></div>
+  <div class="detail" id="detail">
+    <p class="hint">Выбери пункт слева или задай вопрос.</p>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button class="close-btn" onclick="hideBar()">✕</button>
+  <div class="verdict" id="verdict"></div>
+  <div class="short" id="short"></div>
+  <div class="point" id="point"></div>
+  <div class="punish-line" id="punishLine"></div>
+  <button class="toggle-btn" onclick="toggleFull()">Развернуть полный текст</button>
+  <div class="full-text" id="fullText"></div>
+</div>
+
+<script>
+const DATA = [
+  // ===== ОПП =====
+  { tab: "ОПП", code: "1.2", title: "Проект русскоязычный, все диалоги на русском языке.", punish: "Mute 60-240 минут", exclude: "Отдельные слова и фразы для отыгровки роли.", keywords: "русский язык диалог чат", violation: true },
+  { tab: "ОПП", code: "1.6", title: "Нарушение, повлекшее срыв RP процесса — наказание увеличивается в 1,5 раза.", punish: "x1.5", exclude: "Уход от РП (5.10).", keywords: "срыв рп процесса увеличение наказания", violation: true },
+  { tab: "ОПП", code: "2.1", title: "Максимальное количество аккаунтов на одного человека — один.", punish: "Блокировка всех аккаунтов на 30 дней", exclude: "Родственные/близкие люди на одном аккаунте.", keywords: "аккаунт твинк мультиаккаунт", violation: true },
+  { tab: "ОПП", code: "2.2", title: "Запрещено передавать аккаунт 3-м лицам.", punish: "Ban / HardBan 15-30 дней", exclude: "Одобрение ГА; родственные/близкие.", keywords: "передача аккаунта", violation: true },
+  { tab: "ОПП", code: "2.4", title: "Запрещена продажа / обмен игровых аккаунтов.", punish: "PermBan", exclude: "", keywords: "продажа аккаунта обмен", violation: true },
+  { tab: "ОПП", code: "2.8", title: "Запрещён nonRP никнейм (Имя Фамилия).", punish: "Demorgan до смены никнейма", exclude: "ГА вправе отклонить никнейм.", keywords: "никнейм имя фамилия nonrp", violation: true },
+  { tab: "ОПП", code: "2.9", title: "Запрещено играть за персонажа противоположного пола.", punish: "Demorgan до смены внешности", exclude: "", keywords: "пол персонажа внешность", violation: true },
+  { tab: "ОПП", code: "4.1", title: "Текстовый и голосовой чат — исключительно IC, запрещено OOC общение.", punish: "Mute 30-90 минут / Demorgan 5 минут", exclude: "/b, /fb, /gb, /cb; рядом админ; зелёные зоны.", keywords: "ooc чат ic общение", violation: true },
+  { tab: "ОПП", code: "4.2", title: "Запрещено завуалированное оскорбление или упоминание родственников.", punish: "Ban 5-30 дней / HardBan 15 дней", exclude: "", keywords: "оскорбление родственники завуалированное", violation: true },
+  { tab: "ОПП", code: "4.3", title: "Запрещено прямое оскорбление родственников.", punish: "HardBan 30-60 дней", exclude: "", keywords: "оскорбление родных родителей", violation: true },
+  { tab: "ОПП", code: "5.2", title: "DM — убийство/урон/стрельба по игроку без IC-причины и IC-диалога.", punish: "GunBan 8ч / Demorgan 120м / WARN / Ban 3-30 дней", exclude: "Угроза жизни, грубые оскорбления, угон, ограбление, контрабанда, дрон, камеры, PG, поднятие предметов, улики.", keywords: "dm deathmatch убийство без причины убил игрока", violation: true },
+  { tab: "ОПП", code: "5.3", title: "DB — целенаправленный/умышленный наезд на игрока транспортом.", punish: "Demorgan 30-90м / WARN / Ban / HardBan 3-30 дней", exclude: "", keywords: "db driveby наезд транспорт", violation: true },
+  { tab: "ОПП", code: "5.4", title: "NonRP — действия и поведение, не соответствующие логике реальной жизни и ролевой ситуации.", punish: "Demorgan 15-90м / WARN / Ban / HardBan 3-30 дней", exclude: "Внедорожный транспорт для соответствующей местности.", keywords: "nonrp drive fly поведение", violation: true },
+  { tab: "ОПП", code: "5.5", title: "NLR — после критических повреждений запрещена месть за урон/убийство.", punish: "Demorgan 90м / WARN", exclude: "", keywords: "nlr новая жизнь месть смерть", violation: true },
+  { tab: "ОПП", code: "5.6", title: "PG — преувеличение возможностей персонажа; правило 1x1, 1x2+ = PG.", punish: "Demorgan 35-90м / WARN / Ban 2-7 дней", exclude: "Гос. силовые структуры 1x2 при бронежилете; п.2.2 игровых зон; п.1.13 правил ограблений.", keywords: "pg power gaming 1x1 1x2", violation: true },
+  { tab: "ОПП", code: "5.7", title: "SK — стрельба/урон/убийство на месте появления или базирования.", punish: "GunBan 8ч / Ban 2-5 дней / HardBan 2-7 дней", exclude: "Функциональное ограбление дома.", keywords: "sk spawn kill спавн", violation: true },
+  { tab: "ОПП", code: "5.8", title: "TK — намеренный урон/убийство напарников по организации/семье.", punish: "GunBan 2-6ч / Demorgan 50-120м / WARN / Ban 3-10 дней", exclude: "Самооборона, стычки за тайники, согласие сторон.", keywords: "tk team kill тимкилл напарник", violation: true },
+  { tab: "ОПП", code: "5.9", title: "MG — использование OOC-информации, которую персонаж не знает.", punish: "Demorgan 20-90м / WARN / Ban 2-5 дней", exclude: "", keywords: "mg meta gaming ooc информация", violation: true },
+  { tab: "ОПП", code: "5.10", title: "Уход от RP.", punish: "WARN / HardBan 4-8 дней", exclude: "Согласие обеих сторон.", keywords: "уход от рп афк выход из игры", violation: true },
+  { tab: "ОПП", code: "5.18", title: "Запрещены оскорбительные и неуместные отыгровки в /me, /do, /try.", punish: "Demorgan 10-35 минут", exclude: "", keywords: "отыгровка me do try", violation: true },
+  { tab: "ОПП", code: "5.19", title: "Запрещены отыгровки в свою пользу.", punish: "Demorgan 15-35 минут", exclude: "", keywords: "отыгровка в свою пользу do", violation: true },
+  { tab: "ОПП", code: "6.4", title: "Оскорбление/неуважение к администрации, серверу или проекту.", punish: "Ban 5-30 дней / HardBan 10-30 дней", exclude: "", keywords: "оскорбление администрации", violation: true },
+  { tab: "ОПП", code: "6.9", title: "Перенос конфликтов из OOC в IC и наоборот.", punish: "Ban 5-30 дней / HardBan 15-30 / PermBan", exclude: "", keywords: "перенос конфликта ooc ic", violation: true },
+  { tab: "ОПП", code: "6.16", title: "Использование постороннего ПО для преимущества.", punish: "HardBan 30 дней / PermBan", exclude: "", keywords: "чит софт постороннее по", violation: true },
+
+  // ===== КРИМИНАЛ =====
+  { tab: "Криминал", code: "1.1", title: "Дресс-код криминальной организации обязателен на криминальных действиях и мероприятиях.", punish: "Demorgan 35 минут", exclude: "Самооборона, внезапный IC конфликт, фракционная работа.", keywords: "дресс код цвет банды", violation: true },
+  { tab: "Криминал", code: "3.1", title: "Захват территории разрешён с 16:00 до 23:00 МСК.", punish: "Выговор лидеру", exclude: "", keywords: "захват территории время", violation: false },
+  { tab: "Криминал", code: "4.1", title: "RP-стрела: запрещено начинать перестрелку без IC-диалога и IC-причины.", punish: "Выговор лидеру", exclude: "", keywords: "стрела рп перестрелка", violation: true },
+  { tab: "Криминал", code: "ВЗМ 3.5", title: "Союзы на войне за материалы запрещены.", punish: "Выговор / Заморозка семьи 7 дней", exclude: "", keywords: "взм война материалы союз", violation: true },
+
+  // ===== ГОС. ОРГАНИЗАЦИИ =====
+  { tab: "Гос. организации", code: "1.2", title: "Гос. служащим запрещено совершать криминальные действия.", punish: "WARN / Ban / HardBan 3-15 дней", exclude: "Функциональный допрос для рейда, взятки (п.1.2.2).", keywords: "гос служащий криминал", violation: true },
+  { tab: "Гос. организации", code: "1.2.2", title: "Взятка разрешена, но не более 100.000$ деньгами.", punish: "WARN", exclude: "", keywords: "взятка 100000", violation: false },
+  { tab: "Гос. организации", code: "1.7", title: "Требования, права и статьи должны быть озвучены в голосовой чат.", punish: "Demorgan 15-30м / WARN / Ban 3-7 дней", exclude: "Режим «Я не слышу» — отыгровка в чат.", keywords: "миранда статьи озвучивание", violation: true },
+  { tab: "Гос. организации", code: "1.8", title: "Право задержанного на адвоката должно быть реализовано.", punish: "Demorgan 75 минут / WARN", exclude: "Отказ от адвоката; ордер/суд; игнорирование вопроса.", keywords: "адвокат задержанный право", violation: true },
+  { tab: "Гос. организации", code: "1.21", title: "Максимальный срок КПЗ за 1 звезду — до 10 минут.", punish: "WARN", exclude: "Суд, ордер, теракт, оскорбление гос. сотрудников.", keywords: "кпз срок звезда 10 минут", violation: true },
+  { tab: "Гос. организации", code: "8.3", title: "При задержании/розыске/аресте/обыске нужна видеозапись, хранить 48ч.", punish: "Demorgan 100м / WARN / Ban 10-15 дней / HardBan / PermBan", exclude: "", keywords: "видеозапись задержание 48 часов", violation: true },
+
+  // ===== КОДЕКС =====
+  { tab: "Кодекс", code: "УК 6.2", title: "Убийство — причинение смерти другому человеку.", punish: "до 50 месяцев лишения свободы", exclude: "", keywords: "убийство смерть 6.2", violation: true },
+  { tab: "Кодекс", code: "УК 6.1", title: "Причинение вреда здоровью (лёгкой/средней/тяжкой тяжести).", punish: "до 20 / 30 / 40 месяцев", exclude: "", keywords: "вред здоровью телесные повреждения", violation: true },
+  { tab: "Кодекс", code: "УК 10.1", title: "Кража, грабёж, в том числе с проникновением/взломом.", punish: "до 30 месяцев (ч.1) / до 40 (ч.2)", exclude: "", keywords: "кража грабеж хищение", violation: true },
+  { tab: "Кодекс", code: "УК 12.8", title: "Незаконное хранение/ношение/перевозка оружия, спецсредств, бронежилетов, боеприпасов.", punish: "до 30 месяцев / штраф 20-40 тыс.", exclude: "", keywords: "оружие хранение ношение", violation: true },
+  { tab: "Кодекс", code: "УК 15.1", title: "Превышение должностных полномочий.", punish: "до 40 месяцев / штраф 40-80 тыс.", exclude: "", keywords: "превышение полномочий", violation: true },
+  { tab: "Кодекс", code: "УК 15.4", title: "Получение взятки должностным лицом.", punish: "до 30 месяцев (ч.1) / до 40 (ч.2)", exclude: "", keywords: "получение взятки", violation: true },
+  { tab: "Кодекс", code: "УК 17.1", title: "Посягательство на жизнь сотрудника правоохранительного органа.", punish: "до 50 месяцев", exclude: "", keywords: "посягательство на жизнь сотрудника", violation: true },
+  { tab: "Кодекс", code: "ПК 15", title: "Задержание — до 1 часа с момента фактического ограничения свободы.", punish: "—", exclude: "Срок приостанавливается в установленных случаях.", keywords: "задержание 1 час процессуальный", violation: false },
+  { tab: "Кодекс", code: "ПК 17", title: "Порядок задержания: наручники, документ, обыск, основания, Миранда, доставка, идентификация, права.", punish: "—", exclude: "Изменение последовательности на усмотрение сотрудника.", keywords: "порядок задержания миранда", violation: false },
+  { tab: "Кодекс", code: "АК 5.9", title: "Мелкое хулиганство — нарушение общественного порядка, явное неуважение к обществу.", punish: "штраф до 20.000$", exclude: "", keywords: "мелкое хулиганство", violation: true },
+  { tab: "Кодекс", code: "АК 6.4", title: "Оскорбление — унижение чести и достоинства в неприличной форме.", punish: "штраф до 10.000$", exclude: "", keywords: "оскорбление административный", violation: true },
+  { tab: "Кодекс", code: "ДК 34", title: "Скоростной лимит — до 199 км/ч; штрафы за превышение.", punish: "штраф 1375-3500$", exclude: "", keywords: "скорость лимит превышение", violation: true },
+  { tab: "Кодекс", code: "ДК 63", title: "Трафик-стоп — процессуальная процедура остановки ТС.", punish: "—", exclude: "", keywords: "трафик стоп остановка", violation: false },
+  { tab: "Кодекс", code: "Прокуратура 1", title: "Офис Генерального прокурора — орган исполнительной власти, высший надзор за соблюдением законодательства.", punish: "—", exclude: "", keywords: "прокуратура офис генерального прокурора", violation: false },
+  { tab: "Кодекс", code: "Прокуратура 36", title: "Прокурор вправе требовать немедленного освобождения незаконно задержанного.", punish: "—", exclude: "", keywords: "прокурор освобождение задержанного", violation: false },
+  { tab: "Кодекс", code: "Адвокатура 11", title: "Адвокат вправе беспрепятственно встречаться с подзащитным наедине, конфиденциально.", punish: "—", exclude: "Только в допросной с запирающим механизмом.", keywords: "адвокат конфиденциальная беседа", violation: false },
+  { tab: "Кодекс", code: "Адвокатура 29", title: "Адвокат защищён от задержания и обыска при осуществлении деятельности.", punish: "—", exclude: "Опасность для жизни, ордер Генпрокурора, суд, уголовное нарушение против жизни/здоровья.", keywords: "защита адвоката задержание обыск", violation: false },
+  { tab: "Кодекс", code: "Конституция 17", title: "Презумпция невиновности — никто не обязан доказывать свою невиновность.", punish: "—", exclude: "", keywords: "презумпция невиновности", violation: false }
+];
+
+const tabsEl = document.getElementById('tabs');
+const rulesEl = document.getElementById('rules');
+const detailEl = document.getElementById('detail');
+const searchEl = document.getElementById('search');
+const bottomBar = document.getElementById('bottomBar');
+let activeTab = DATA[0].tab;
+let activeIdx = -1;
+
+function getTabs() { return [...new Set(DATA.map(d => d.tab))]; }
+
+function renderTabs() {
+  tabsEl.innerHTML = '';
+  getTabs().forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'tab' + (t === activeTab ? ' active' : '');
+    d.textContent = t;
+    d.onclick = () => { activeTab = t; activeIdx = -1; renderTabs(); renderList(searchEl.value); };
+    tabsEl.appendChild(d);
+  });
+}
+
+function renderList(filter = '') {
+  const q = filter.toLowerCase().trim();
+  rulesEl.innerHTML = '';
+  DATA.forEach((r, i) => {
+    if (r.tab !== activeTab) return;
+    const hay = (r.code + ' ' + r.title + ' ' + r.keywords).toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const div = document.createElement('div');
+    div.className = 'rule' + (i === activeIdx ? ' active' : '');
+    div.innerHTML = `
+      <div class="code">${r.code}</div>
+      <div class="title">${r.title.slice(0, 90)}${r.title.length > 90 ? '…' : ''}</div>
+      ${r.punish ? `<span class="punish">${r.punish.split('/')[0].trim()}</span>` : ''}
+    `;
+    div.onclick = () => selectRule(i);
+    rulesEl.appendChild(div);
+  });
+}
+
+function selectRule(i) {
+  activeIdx = i;
+  renderList(searchEl.value);
+  const r = DATA[i];
+  detailEl.innerHTML = `
+    <h2>${r.code}</h2>
+    <div class="label">Описание</div>
+    <p>${r.title}</p>
+    <div class="label">Наказание</div>
+    <p>${r.punish || '—'}</p>
+    ${r.exclude ? `<div class="label">Исключения / уточнения</div><p>${r.exclude}</p>` : ''}
+  `;
+}
+
+function askQuestion(q) {
+  const words = q.toLowerCase().replace(/[^а-яa-z0-9\s]/gi, '').split(/\s+/).filter(w => w.length > 2);
+  if (!words.length) return null;
+  let best = null, bestScore = 0;
+  DATA.forEach((r, i) => {
+    const hay = (r.code + ' ' + r.title + ' ' + r.keywords + ' ' + (r.exclude || '')).toLowerCase();
+    let score = 0;
+    words.forEach(w => { if (hay.includes(w)) score++; });
+    if (score > bestScore) { bestScore = score; best = { r, i }; }
+  });
+  return bestScore > 0 ? best : null;
+}
+
+function showBar(res) {
+  const r = res.r;
+  const verdictEl = document.getElementById('verdict');
+  const isViolation = r.violation === true;
+  verdictEl.textContent = isViolation ? "Да, это нарушение" : "Нет, это не нарушение";
+  verdictEl.className = 'verdict ' + (isViolation ? 'yes' : 'no');
+  document.getElementById('short').textContent = r.title;
+  document.getElementById('point').textContent = 'Пункт ' + r.code;
+  document.getElementById('punishLine').textContent = r.punish ? 'Наказание: ' + r.punish : '';
+  const ft = document.getElementById('fullText');
+  ft.textContent = (r.exclude ? 'Исключения / уточнения: ' + r.exclude : '') || r.title;
+  ft.className = 'full-text';
+  bottomBar.classList.add('show');
+}
+
+function hideBar() { bottomBar.classList.remove('show'); }
+function toggleFull() { document.getElementById('fullText').classList.toggle('show'); }
+
+searchEl.addEventListener('input', () => {
+  const q = searchEl.value;
+  renderList(q);
+  if (q.trim().length > 2) {
+    const res = askQuestion(q);
+    if (res) showBar(res); else hideBar();
+  } else {
+    hideBar();
+  }
+});
+
+renderTabs();
+renderList();
+</script>
+</body>
+</html>
