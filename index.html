@@ -68,80 +68,126 @@
 <script src="criminal.js"></script>
 <script src="gov.js"></script>
 <script src="codex.js"></script>
+
 <script>
-const ALL = [ ...(window.OPP||[]), ...(window.CRIMINAL||[]), ...(window.GOV||[]), ...(window.CODEX||[]) ];
+const SOURCES = {
+  "ОПП": window.OPP || [],
+  "Криминал": window.CRIMINAL || [],
+  "Гос. организации": window.GOV || [],
+  "Кодекс": window.CODEX || []
+};
+const TABS = Object.keys(SOURCES);
+
 const tabsEl=document.getElementById('tabs'), subtabsEl=document.getElementById('subtabs'),
       rulesEl=document.getElementById('rules'), detailEl=document.getElementById('detail'),
       searchEl=document.getElementById('search'), bottomBar=document.getElementById('bottomBar');
-let activeTab='', activeSub='', activeIdx=-1;
 
-function tabsList(){ return [...new Set(ALL.map(x=>x.tab))]; }
-function subsList(t){ return [...new Set(ALL.filter(x=>x.tab===t).map(x=>x.sub))]; }
+let activeTab = TABS[0];
+let activeSub = '';
+let activeIdx = -1;
+let current = SOURCES[activeTab] || [];
+
+function subsList(t){ return [...new Set(SOURCES[t].map(x => x.sub))]; }
 
 function renderTabs(){
-  tabsEl.innerHTML='';
-  tabsList().forEach(t=>{
-    const d=document.createElement('div'); d.className='tab'+(t===activeTab?' active':''); d.textContent=t;
-    d.onclick=()=>{ activeTab=t; activeSub=subsList(t)[0]||''; activeIdx=-1; renderTabs(); renderSubs(); renderList(searchEl.value); };
+  tabsEl.innerHTML = '';
+  TABS.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'tab' + (t === activeTab ? ' active' : '');
+    d.textContent = t;
+    d.onclick = () => {
+      activeTab = t;
+      current = SOURCES[t] || [];
+      activeSub = subsList(t)[0] || '';
+      activeIdx = -1;
+      renderTabs();
+      renderSubs();
+      renderList(searchEl.value);
+    };
     tabsEl.appendChild(d);
   });
-  if(!activeSub) activeSub=subsList(activeTab)[0]||'';
+  if (!activeSub) activeSub = subsList(activeTab)[0] || '';
 }
+
 function renderSubs(){
-  subtabsEl.innerHTML='';
-  subsList(activeTab).forEach(s=>{
-    const d=document.createElement('div'); d.className='subtab'+(s===activeSub?' active':''); d.textContent=s;
-    d.onclick=()=>{ activeSub=s; activeIdx=-1; renderSubs(); renderList(searchEl.value); };
+  subtabsEl.innerHTML = '';
+  subsList(activeTab).forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'subtab' + (s === activeSub ? ' active' : '');
+    d.textContent = s;
+    d.onclick = () => { activeSub = s; activeIdx = -1; renderSubs(); renderList(searchEl.value); };
     subtabsEl.appendChild(d);
   });
 }
+
 function renderList(q=''){
-  q=q.toLowerCase().trim(); rulesEl.innerHTML='';
-  ALL.forEach((r,i)=>{
-    if(r.tab!==activeTab||r.sub!==activeSub) return;
-    const hay=(r.code+' '+r.title+' '+r.text+' '+r.keywords).toLowerCase();
-    if(q && !hay.includes(q)) return;
-    const d=document.createElement('div'); d.className='rule'+(i===activeIdx?' active':'');
-    d.innerHTML=`<div class="code">${r.code}</div><div class="title">${(r.title||'').slice(0,90)}</div>`;
-    d.onclick=()=>selectRule(i); rulesEl.appendChild(d);
+  q = q.toLowerCase().trim();
+  rulesEl.innerHTML = '';
+  current.forEach((r,i) => {
+    if (r.sub !== activeSub) return;
+    const hay = (r.code + ' ' + r.title + ' ' + r.text + ' ' + r.keywords).toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const d = document.createElement('div');
+    d.className = 'rule' + (i === activeIdx ? ' active' : '');
+    d.innerHTML = `<div class="code">${r.code}</div><div class="title">${(r.title||'').slice(0,90)}</div>`;
+    d.onclick = () => selectRule(i);
+    rulesEl.appendChild(d);
   });
 }
+
 function selectRule(i){
-  activeIdx=i; renderList(searchEl.value); const r=ALL[i];
-  detailEl.innerHTML=`<h2>${r.code}</h2><div class="label">Текст</div><p>${r.text}</p>${r.punish?`<div class="label">Наказание</div><p>${r.punish}</p>`:''}${r.exclude?`<div class="label">Исключения</div><p>${r.exclude}</p>`:''}`;
+  activeIdx = i;
+  renderList(searchEl.value);
+  const r = current[i];
+  detailEl.innerHTML = `<h2>${r.code}</h2>
+    <div class="label">Текст</div><p>${r.text}</p>
+    ${r.punish ? `<div class="label">Наказание</div><p>${r.punish}</p>` : ''}
+    ${r.exclude ? `<div class="label">Исключения</div><p>${r.exclude}</p>` : ''}`;
 }
+
 function ask(q){
-  const words=q.toLowerCase().replace(/[^а-яa-z0-9\s]/gi,'').split(/\s+/).filter(w=>w.length>2);
-  if(!words.length) return null;
-  let best=null, bestScore=0;
-  ALL.forEach((r,i)=>{
-    const hay=(r.code+' '+r.title+' '+r.text+' '+r.keywords).toLowerCase();
-    let score=0; words.forEach(w=>{ if(hay.includes(w)) score++; });
-    if(score>bestScore){ bestScore=score; best={r,i}; }
+  const words = q.toLowerCase().replace(/[^а-яa-z0-9\s]/gi,'').split(/\s+/).filter(w => w.length > 2);
+  if (!words.length) return null;
+  let best = null, bestScore = 0;
+  Object.values(SOURCES).flat().forEach(r => {
+    const hay = (r.code + ' ' + r.title + ' ' + r.text + ' ' + r.keywords).toLowerCase();
+    let score = 0;
+    words.forEach(w => { if (hay.includes(w)) score++; });
+    if (score > bestScore) { bestScore = score; best = r; }
   });
-  return bestScore>0?best:null;
+  return bestScore > 0 ? best : null;
 }
-function showBar(res){
-  const r=res.r, v=document.getElementById('verdict');
-  const isV=r.violation===true;
-  v.textContent=isV?"Да, это нарушение":"Нет, это не нарушение";
-  v.className='verdict '+(isV?'yes':'no');
-  document.getElementById('short').textContent=r.title;
-  document.getElementById('point').textContent='Пункт '+r.code;
-  document.getElementById('punishLine').textContent=r.punish?'Наказание: '+r.punish:'';
-  const ft=document.getElementById('fullText');
-  ft.textContent=r.text+(r.exclude?'\nИсключения: '+r.exclude:'');
-  ft.className='full-text';
+
+function showBar(r){
+  const v = document.getElementById('verdict');
+  const isV = r.violation === true;
+  v.textContent = isV ? "Да, это нарушение" : "Нет, это не нарушение";
+  v.className = 'verdict ' + (isV ? 'yes' : 'no');
+  document.getElementById('short').textContent = r.title;
+  document.getElementById('point').textContent = 'Пункт ' + r.code;
+  document.getElementById('punishLine').textContent = r.punish ? 'Наказание: ' + r.punish : '';
+  const ft = document.getElementById('fullText');
+  ft.textContent = r.text + (r.exclude ? '\nИсключения: ' + r.exclude : '');
+  ft.className = 'full-text';
   bottomBar.classList.add('show');
 }
+
 function hideBar(){ bottomBar.classList.remove('show'); }
 function toggleFull(){ document.getElementById('fullText').classList.toggle('show'); }
-searchEl.addEventListener('input',()=>{
-  const q=searchEl.value; renderList(q);
-  if(q.trim().length>2){ const res=ask(q); if(res) showBar(res); else hideBar(); } else hideBar();
+
+searchEl.addEventListener('input', () => {
+  const q = searchEl.value;
+  renderList(q);
+  if (q.trim().length > 2) {
+    const r = ask(q);
+    if (r) showBar(r); else hideBar();
+  } else hideBar();
 });
-activeTab=tabsList()[0]||'';
-renderTabs(); renderSubs(); renderList();
+
+activeSub = subsList(activeTab)[0] || '';
+renderTabs();
+renderSubs();
+renderList();
 </script>
 </body>
 </html>
