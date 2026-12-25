@@ -7,20 +7,22 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background:#0f0f13; color:#e6e6e6; font-family:'Segoe UI',Arial,sans-serif; padding:16px 16px 240px; }
   h1 { font-size:18px; margin-bottom:12px; color:#ff4d6d; }
-  .tabs, .subtabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-  .tab, .subtab { padding:8px 14px; background:#17171f; border:1px solid #262632; border-radius:8px; color:#cfcfd6; cursor:pointer; font-size:13px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .tab { padding:8px 14px; background:#17171f; border:1px solid #262632; border-radius:8px; color:#cfcfd6; cursor:pointer; font-size:13px; }
   .tab.active { border-color:#ff4d6d; color:#fff; background:#1e1420; }
+  .subtabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .subtab { padding:7px 12px; background:#17171f; border:1px solid #262632; border-radius:8px; color:#cfcfd6; cursor:pointer; font-size:12px; }
   .subtab.active { border-color:#ffa94d; color:#fff; background:#221a10; }
   .search { width:100%; padding:12px 14px; font-size:15px; background:#1a1a22; border:1px solid #2e2e3a; border-radius:8px; color:#fff; outline:none; margin-bottom:14px; }
   .search:focus { border-color:#ff4d6d; }
   .layout { display:flex; gap:16px; }
-  .rules { flex:1; max-height:58vh; overflow-y:auto; }
+  .rules { flex:1; max-height:56vh; overflow-y:auto; }
   .rule { background:#17171f; border:1px solid #262632; border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
   .rule:hover { border-color:#ff4d6d; }
   .rule.active { border-color:#ff4d6d; background:#1e1420; }
   .rule .code { color:#ff4d6d; font-weight:700; font-size:13px; }
   .rule .title { font-size:12px; color:#cfcfd6; margin-top:4px; }
-  .detail { flex:1; background:#17171f; border:1px solid #262632; border-radius:8px; padding:14px; max-height:58vh; overflow-y:auto; }
+  .detail { flex:1; background:#17171f; border:1px solid #262632; border-radius:8px; padding:14px; max-height:56vh; overflow-y:auto; }
   .detail h2 { font-size:14px; color:#ff4d6d; margin-bottom:6px; }
   .detail p { font-size:13px; line-height:1.5; color:#cfcfd6; margin-bottom:8px; }
   .detail .label { font-size:11px; color:#777; text-transform:uppercase; margin-bottom:4px; }
@@ -42,6 +44,7 @@
 <body>
 
 <h1>🧩 Helper — Majestic / Miami</h1>
+
 <div class="tabs" id="tabs"></div>
 <div class="subtabs" id="subtabs"></div>
 <input id="search" class="search" placeholder="Задай вопрос..." autofocus>
@@ -70,7 +73,7 @@ const ALL = [ ...(window.OPP||[]), ...(window.CRIMINAL||[]), ...(window.GOV||[])
 const tabsEl=document.getElementById('tabs'), subtabsEl=document.getElementById('subtabs'),
       rulesEl=document.getElementById('rules'), detailEl=document.getElementById('detail'),
       searchEl=document.getElementById('search'), bottomBar=document.getElementById('bottomBar');
-let activeTab=ALL[0]?.tab||'', activeSub='', activeIdx=-1;
+let activeTab='', activeSub='', activeIdx=-1;
 
 function tabsList(){ return [...new Set(ALL.map(x=>x.tab))]; }
 function subsList(t){ return [...new Set(ALL.filter(x=>x.tab===t).map(x=>x.sub))]; }
@@ -137,6 +140,7 @@ searchEl.addEventListener('input',()=>{
   const q=searchEl.value; renderList(q);
   if(q.trim().length>2){ const res=ask(q); if(res) showBar(res); else hideBar(); } else hideBar();
 });
+activeTab=tabsList()[0]||'';
 renderTabs(); renderSubs(); renderList();
 </script>
 </body>
