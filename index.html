@@ -2,64 +2,194 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Helper — Majestic / Miami</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STimme — Majestic / Miami</title>
 <style>
+  :root {
+    --bg: #0a0810;
+    --bg-elev: #141020;
+    --bg-card: #1a1429;
+    --border: #2b2242;
+    --border-hover: #4a3a70;
+    --text: #f2eefc;
+    --muted: #9b92b5;
+    --accent: #a855f7;
+    --accent-2: #c084fc;
+    --accent-soft: rgba(168,85,247,.16);
+    --green: #4ade80;
+    --amber: #fbbf24;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background:#0f0f13; color:#e6e6e6; font-family:'Segoe UI',Arial,sans-serif; padding:16px 16px 240px; }
-  h1 { font-size:18px; margin-bottom:12px; color:#ff4d6d; }
-  .tabs, .subtabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-  .tab, .subtab { padding:8px 14px; background:#17171f; border:1px solid #262632; border-radius:8px; color:#cfcfd6; cursor:pointer; font-size:13px; }
-  .tab.active { border-color:#ff4d6d; color:#fff; background:#1e1420; }
-  .subtab.active { border-color:#ffa94d; color:#fff; background:#221a10; }
-  .search { width:100%; padding:12px 14px; font-size:15px; background:#1a1a22; border:1px solid #2e2e3a; border-radius:8px; color:#fff; outline:none; margin-bottom:14px; }
-  .search:focus { border-color:#ff4d6d; }
-  .layout { display:flex; gap:16px; }
-  .rules { flex:1; max-height:58vh; overflow-y:auto; }
-  .rule { background:#17171f; border:1px solid #262632; border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
-  .rule:hover { border-color:#ff4d6d; }
-  .rule.active { border-color:#ff4d6d; background:#1e1420; }
-  .rule .code { color:#ff4d6d; font-weight:700; font-size:13px; }
-  .rule .title { font-size:12px; color:#cfcfd6; margin-top:4px; }
-  .detail { flex:1; background:#17171f; border:1px solid #262632; border-radius:8px; padding:14px; max-height:58vh; overflow-y:auto; }
-  .detail h2 { font-size:14px; color:#ff4d6d; margin-bottom:6px; }
-  .detail p { font-size:13px; line-height:1.5; color:#cfcfd6; margin-bottom:8px; }
-  .detail .label { font-size:11px; color:#777; text-transform:uppercase; margin-bottom:4px; }
-  .hint { font-size:12px; color:#666; }
-  .bottom-bar { position:fixed; left:0; right:0; bottom:0; background:#12121a; border-top:1px solid #2e2e3a; padding:12px 16px; display:none; z-index:100; }
-  .bottom-bar.show { display:block; }
-  .verdict { font-weight:700; font-size:15px; margin-bottom:6px; }
-  .verdict.yes { color:#ff4d6d; }
-  .verdict.no { color:#4dff88; }
-  .short { font-size:13px; color:#cfcfd6; margin-bottom:4px; }
-  .point { font-size:13px; color:#ff7a90; font-weight:700; margin-bottom:4px; }
-  .punish-line { font-size:12px; color:#999; margin-bottom:8px; }
-  .toggle-btn { padding:6px 12px; background:#2e2e3a; border:none; border-radius:6px; color:#fff; cursor:pointer; font-size:12px; }
-  .full-text { display:none; margin-top:10px; padding-top:10px; border-top:1px solid #2e2e3a; font-size:13px; line-height:1.5; color:#cfcfd6; }
-  .full-text.show { display:block; }
-  .close-btn { position:absolute; top:8px; right:14px; background:none; border:none; color:#777; font-size:16px; cursor:pointer; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #1a1028 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 22px 22px 230px;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  h1 {
+    font-size: 26px; font-weight: 800; letter-spacing: .5px;
+    display: flex; align-items: center; gap: 10px;
+    text-shadow: 0 0 24px rgba(168,85,247,.55);
+  }
+  h1 .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 18px var(--accent);
+  }
+  h1 span.name { color: #fff; }
+  h1 span.sub { color: var(--accent-2); font-size: 14px; font-weight: 600; letter-spacing: 0; text-shadow: none; }
+  .stats { font-size: 12px; color: var(--muted); }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab {
+    padding: 10px 18px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 11px; color: #d9d2ee; cursor: pointer; font-size: 13px; font-weight: 700;
+    transition: .15s; user-select: none;
+  }
+  .tab:hover { border-color: var(--border-hover); color: #fff; }
+  .tab.active {
+    border-color: var(--accent); color: #fff;
+    background: linear-gradient(180deg, rgba(168,85,247,.28), rgba(168,85,247,.12));
+    box-shadow: 0 0 18px rgba(168,85,247,.25);
+  }
+
+  .subtabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .subtab {
+    padding: 6px 12px; background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 12px; transition: .15s;
+  }
+  .subtab:hover { color: #fff; border-color: var(--border-hover); }
+  .subtab.active { border-color: var(--accent-2); color: #fff; background: var(--accent-soft); }
+
+  .search-wrap { position: relative; margin-bottom: 16px; }
+  .search {
+    width: 100%; padding: 14px 16px 14px 44px; font-size: 14px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+    color: #fff; outline: none; transition: .15s;
+  }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(168,85,247,.2); }
+  .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--accent-2); font-size: 15px; }
+
+  .layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 14px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  .panel-head {
+    padding: 11px 15px; border-bottom: 1px solid var(--border);
+    font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .rules { max-height: 62vh; overflow-y: auto; padding: 9px; }
+  .rule {
+    padding: 12px 14px; border-radius: 10px; cursor: pointer;
+    border: 1px solid transparent; transition: .12s; margin-bottom: 6px;
+  }
+  .rule:hover { background: var(--bg-card); }
+  .rule.active { background: var(--bg-card); border-color: var(--accent); box-shadow: 0 0 0 1px rgba(168,85,247,.35); }
+  .rule .code { color: var(--accent-2); font-weight: 800; font-size: 13px; }
+  .rule .title { font-size: 12.5px; color: #d9d2ee; margin-top: 3px; line-height: 1.45; }
+
+  .detail { max-height: 62vh; overflow-y: auto; padding: 18px; }
+  .detail h2 { font-size: 18px; color: var(--accent-2); margin-bottom: 10px; }
+  .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 14px 0 6px; }
+  .detail p { font-size: 13.5px; line-height: 1.6; color: #e6e0f5; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 7px;
+    font-size: 11.5px; font-weight: 700; margin-top: 10px;
+  }
+  .badge.yes { background: var(--accent-soft); color: var(--accent-2); }
+  .badge.no { background: rgba(74,222,128,.14); color: var(--green); }
+
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(13,10,22,.96); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 14px 22px; display: none; z-index: 100;
+    box-shadow: 0 -12px 40px rgba(0,0,0,.55);
+  }
+  .bottom-bar.show { display: block; }
+  .bottom-inner { max-width: 1260px; margin: 0 auto; position: relative; }
+  .verdict { font-weight: 800; font-size: 15px; margin-bottom: 5px; }
+  .verdict.yes { color: var(--accent-2); }
+  .verdict.no { color: var(--green); }
+  .short { font-size: 13px; color: #e6e0f5; margin-bottom: 3px; }
+  .point { font-size: 12.5px; color: var(--accent-2); font-weight: 800; }
+  .punish-line { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    padding: 7px 14px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; color: #fff; cursor: pointer; font-size: 12px; transition: .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent-2); }
+  .close-btn {
+    position: absolute; top: -2px; right: 0;
+    background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer;
+  }
+  .close-btn:hover { color: #fff; }
+  .full-text {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 13px; line-height: 1.55; color: #d9d2ee;
+  }
+  .full-text.show { display: block; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2b2242; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #4a3a70; }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <h1>
+      <span class="dot"></span>
+      <span class="name">STimme</span>
+      <span class="sub">Majestic / Miami</span>
+    </h1>
+    <div class="stats" id="stats"></div>
+  </header>
 
-<h1>🧩 Helper — Majestic / Miami</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="subtabs" id="subtabs"></div>
 
-<div class="tabs" id="tabs"></div>
-<div class="subtabs" id="subtabs"></div>
-<input id="search" class="search" placeholder="Задай вопрос..." autofocus>
+  <div class="search-wrap">
+    <span class="search-icon">🔎</span>
+    <input id="search" class="search" placeholder="Задай вопрос: убил без причины, DM, ограбление банка..." autofocus>
+  </div>
 
-<div class="layout">
-  <div class="rules" id="rules"></div>
-  <div class="detail" id="detail"><p class="hint">Выбери пункт или задай вопрос.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="panel-head"><span>Пункты</span><span id="count"></span></div>
+      <div class="rules" id="rules"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span>Описание</span></div>
+      <div class="detail" id="detail"><p class="hint">Выбери пункт слева или задай вопрос.</p></div>
+    </div>
+  </div>
 </div>
 
 <div class="bottom-bar" id="bottomBar">
-  <button class="close-btn" onclick="hideBar()">✕</button>
-  <div class="verdict" id="verdict"></div>
-  <div class="short" id="short"></div>
-  <div class="point" id="point"></div>
-  <div class="punish-line" id="punishLine"></div>
-  <button class="toggle-btn" onclick="toggleFull()">Развернуть полный текст</button>
-  <div class="full-text" id="fullText"></div>
+  <div class="bottom-inner">
+    <button class="close-btn" onclick="hideBar()">✕</button>
+    <div class="verdict" id="verdict"></div>
+    <div class="short" id="short"></div>
+    <div class="point" id="point"></div>
+    <div class="punish-line" id="punishLine"></div>
+    <div class="actions">
+      <button class="btn" onclick="toggleFull()">Полный текст</button>
+    </div>
+    <div class="full-text" id="fullText"></div>
+  </div>
 </div>
 
 <script src="opp.js"></script>
@@ -76,14 +206,21 @@ const SOURCES = {
 };
 const TABS = Object.keys(SOURCES);
 
-const tabsEl=document.getElementById('tabs'), subtabsEl=document.getElementById('subtabs'),
-      rulesEl=document.getElementById('rules'), detailEl=document.getElementById('detail'),
-      searchEl=document.getElementById('search'), bottomBar=document.getElementById('bottomBar');
+const tabsEl = document.getElementById('tabs');
+const subtabsEl = document.getElementById('subtabs');
+const rulesEl = document.getElementById('rules');
+const detailEl = document.getElementById('detail');
+const searchEl = document.getElementById('search');
+const bottomBar = document.getElementById('bottomBar');
+const statsEl = document.getElementById('stats');
+const countEl = document.getElementById('count');
 
-let activeTab = TABS[0];
-let activeSub = '';
+let activeTab = localStorage.getItem('stm_tab') || TABS[0];
+let activeSub = localStorage.getItem('stm_sub') || '';
 let activeIdx = -1;
 let current = SOURCES[activeTab] || [];
+
+statsEl.textContent = 'Правил: ' + Object.values(SOURCES).flat().length;
 
 function subsList(t){ return [...new Set(SOURCES[t].map(x => x.sub))]; }
 
@@ -98,13 +235,15 @@ function renderTabs(){
       current = SOURCES[t] || [];
       activeSub = subsList(t)[0] || '';
       activeIdx = -1;
-      renderTabs();
-      renderSubs();
-      renderList(searchEl.value);
+      localStorage.setItem('stm_tab', t);
+      localStorage.setItem('stm_sub', activeSub);
+      renderTabs(); renderSubs(); renderList(searchEl.value);
     };
     tabsEl.appendChild(d);
   });
-  if (!activeSub) activeSub = subsList(activeTab)[0] || '';
+  if (!activeSub || !subsList(activeTab).includes(activeSub)) {
+    activeSub = subsList(activeTab)[0] || '';
+  }
 }
 
 function renderSubs(){
@@ -113,7 +252,11 @@ function renderSubs(){
     const d = document.createElement('div');
     d.className = 'subtab' + (s === activeSub ? ' active' : '');
     d.textContent = s;
-    d.onclick = () => { activeSub = s; activeIdx = -1; renderSubs(); renderList(searchEl.value); };
+    d.onclick = () => {
+      activeSub = s; activeIdx = -1;
+      localStorage.setItem('stm_sub', s);
+      renderSubs(); renderList(searchEl.value);
+    };
     subtabsEl.appendChild(d);
   });
 }
@@ -121,26 +264,32 @@ function renderSubs(){
 function renderList(q=''){
   q = q.toLowerCase().trim();
   rulesEl.innerHTML = '';
+  let shown = 0;
   current.forEach((r,i) => {
     if (r.sub !== activeSub) return;
     const hay = (r.code + ' ' + r.title + ' ' + r.text + ' ' + r.keywords).toLowerCase();
     if (q && !hay.includes(q)) return;
+    shown++;
     const d = document.createElement('div');
     d.className = 'rule' + (i === activeIdx ? ' active' : '');
-    d.innerHTML = `<div class="code">${r.code}</div><div class="title">${(r.title||'').slice(0,90)}</div>`;
+    d.innerHTML = `<div class="code">${r.code}</div><div class="title">${(r.title||'').slice(0,95)}</div>`;
     d.onclick = () => selectRule(i);
     rulesEl.appendChild(d);
   });
+  countEl.textContent = shown + ' / ' + current.filter(r => r.sub === activeSub).length;
 }
 
 function selectRule(i){
   activeIdx = i;
   renderList(searchEl.value);
   const r = current[i];
-  detailEl.innerHTML = `<h2>${r.code}</h2>
+  detailEl.innerHTML = `
+    <h2>${r.code}</h2>
     <div class="label">Текст</div><p>${r.text}</p>
     ${r.punish ? `<div class="label">Наказание</div><p>${r.punish}</p>` : ''}
-    ${r.exclude ? `<div class="label">Исключения</div><p>${r.exclude}</p>` : ''}`;
+    ${r.exclude ? `<div class="label">Исключения</div><p>${r.exclude}</p>` : ''}
+    <span class="badge ${r.violation ? 'yes' : 'no'}">${r.violation ? 'Нарушение' : 'Разрешено'}</span>
+  `;
 }
 
 function ask(q){
@@ -182,7 +331,10 @@ searchEl.addEventListener('input', () => {
   } else hideBar();
 });
 
-activeSub = subsList(activeTab)[0] || '';
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideBar();
+});
+
 renderTabs();
 renderSubs();
 renderList();
